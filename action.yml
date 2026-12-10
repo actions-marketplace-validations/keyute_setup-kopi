@@ -1,0 +1,27 @@
+name: Setup kopi
+description: Install the kopi CLI and add it to PATH
+branding:
+  icon: download
+  color: gray-dark
+inputs:
+  version:
+    description: kopi version to install, e.g. 0.6.0 or v0.6.0
+    default: latest
+  token:
+    description: Token used to read keyute/kopi releases and attestations
+    default: ${{ github.token }}
+outputs:
+  version:
+    description: Installed kopi version, without the v prefix
+    value: ${{ steps.install.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ inputs.token }}
+        RUNNER_OS_NAME: ${{ runner.os }}
+        RUNNER_ARCH_NAME: ${{ runner.arch }}
+      run: '"$GITHUB_ACTION_PATH/install.sh"'

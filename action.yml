@@ -8,8 +8,11 @@ inputs:
     description: kopi version to install, e.g. 0.6.0 or v0.6.0
     default: latest
   token:
-    description: Token used to read keyute/kopi releases and attestations
-    default: ${{ github.token }}
+    description: >-
+      github.com token used to read keyute/kopi attestations. Empty by default on
+      GitHub Enterprise Server; pass a github.com token only to lift the 60 requests
+      per hour per IP limit.
+    default: ${{ github.server_url == 'https://github.com' && github.token || '' }}
 outputs:
   version:
     description: Installed kopi version, without the v prefix
@@ -21,7 +24,7 @@ runs:
       shell: bash
       env:
         INPUT_VERSION: ${{ inputs.version }}
-        GH_TOKEN: ${{ inputs.token }}
+        INPUT_TOKEN: ${{ inputs.token }}
         RUNNER_OS_NAME: ${{ runner.os }}
         RUNNER_ARCH_NAME: ${{ runner.arch }}
       run: '"$GITHUB_ACTION_PATH/install.sh"'

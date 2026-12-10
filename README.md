@@ -23,9 +23,9 @@ To install a specific release:
 | Input | Description | Default |
 | --- | --- | --- |
 | `version` | kopi version to install: `latest`, `0.6.0` or `v0.6.0` | `latest` |
-| `token` | Token used to read kopi's releases and attestations | `${{ github.token }}` |
+| `token` | github.com token used to read kopi's attestations; only raises the API rate limit | `${{ github.token }}` on github.com, empty on GitHub Enterprise Server |
 
-The default token is enough; kopi's releases are public.
+The default is enough; kopi's releases are public.
 
 ## Outputs
 
@@ -36,6 +36,14 @@ The default token is enough; kopi's releases are public.
 ## Supported runners
 
 Linux and macOS, on x64 and arm64. kopi has no Windows build, so Windows runners fail with an error.
+
+## GitHub Enterprise Server
+
+A plain `uses: keyute/setup-kopi@v1` works on GitHub Enterprise Server and Actions Runner Controller once [GitHub Connect or `actions-sync`](https://docs.github.com/en/enterprise-server/admin/managing-github-actions-for-your-enterprise/managing-access-to-actions-from-githubcom) makes the action available. The runner needs no `gh` and no token.
+
+Runners need outbound access to `github.com`, `api.github.com`, GitHub's release asset downloads (`release-assets.githubusercontent.com`) and the Sigstore TUF roots (`tuf-repo-cdn.sigstore.dev`, `tuf-repo.github.com`).
+
+Without a token, GitHub's API allows 60 installs per hour per egress IP. To raise it, pass a github.com token as `token`.
 
 ## What is verified
 

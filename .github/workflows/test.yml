@@ -38,6 +38,38 @@ jobs:
           if [ "$REQUESTED" != latest ]; then
             test "$INSTALLED" = "${REQUESTED#v}"
           fi
+  test-container:
+    # Simulates GitHub Enterprise Server with ARC: a runner image without gh and an empty token.
+    name: test-container (${{ matrix.version }})
+    runs-on: ubuntu-latest
+    container: ghcr.io/actions/actions-runner@sha256:6d0b2d80d80f143f77dcb676e50920100bbb547e39e883454d57f45ab8c31300 # 2.338.2
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [latest, v0.5.1]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup kopi
+        id: kopi
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+          token: ''
+      - name: Verify installed version
+        env:
+          INSTALLED: ${{ steps.kopi.outputs.version }}
+          REQUESTED: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          test "$(kopi version | head -n 1)" = "kopi v$INSTALLED"
+          if [ "$REQUESTED" != latest ]; then
+            test "$INSTALLED" = "${REQUESTED#v}"
+          fi
   test-invalid-version:
     runs-on: ubuntu-latest
     permissions:
@@ -106,7 +138,7 @@ jobs:
           YAML_YAMLLINT_CONFIG_FILE: yamllint.yml
   ci:
     if: always()
-    needs: [test, test-invalid-version, lint]
+    needs: [test, test-container, test-invalid-version, lint]
     runs-on: ubuntu-latest
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
